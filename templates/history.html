@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card shadow">
+    <div class="card-header bg-secondary text-white">
+        <h4 class="mb-0">📜 历史检测记录</h4>
+    </div>
+    <div class="card-body">
+        <!-- 显示闪现消息 (Flash Messages) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>缩略图</th>
+                        <th>检测结果</th>
+                        <th>置信度</th>
+                        <th>操作</th> <!-- 新增列 -->
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <img src="{{ url_for('static', filename='uploads/' + record.image_path) }}" 
+                                 alt="img" style="height: 50px; width: 50px; object-fit: cover;" class="rounded">
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ record.result }}</span>
+                        </td>
+                        <td>{{ record.confidence }}%</td>
+                        <td>
+                            <!-- 删除按钮表单 -->
+                            <form action="{{ url_for('delete_record', record_id=record.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定要删除这条记录吗？');">
+                                    🗑️ 删除
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="text-center py-5">
+                <p class="text-muted">暂无检测记录</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

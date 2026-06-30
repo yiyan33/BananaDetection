@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-warning">
+                <h4 class="mb-0">⚙️ 系统后台管理</h4>
+            </div>
+            <div class="card-body">
+                
+                <!-- 显示消息提示 -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <h5 class="card-title">用户列表</h5>
+                <table class="table table-striped table-bordered mt-3">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>用户名</th>
+                            <th>角色</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>
+                                {% if user.is_admin %}
+                                    <span class="badge bg-warning text-dark">管理员</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">普通用户</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <!-- 编辑权限按钮 -->
+                                    <form action="{{ url_for('toggle_admin', user_id=user.id) }}" method="POST" style="display:inline;">
+                                        {% if user.is_admin %}
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary" onclick="return confirm('确定要取消该用户的管理员权限吗？')">
+                                                🔽 降为用户
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" class="btn btn-sm btn-outline-success" onclick="return confirm('确定要将该用户设为管理员吗？')">
+                                                🔼 升为管理
+                                            </button>
+                                        {% endif %}
+                                    </form>
+
+                                    <!-- 删除用户按钮 (加一点间距) -->
+                                    <div style="width: 5px;"></div> 
+
+                                    <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('⚠️ 警告：删除用户将同时清空该用户的所有检测记录！确定删除？')">
+                                            ❌ 删除
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

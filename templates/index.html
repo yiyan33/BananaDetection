@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- 加载动画遮罩层 (默认隐藏) -->
+<div id="loadingOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.8); z-index:9999; text-align:center; padding-top:20%;">
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <h4 class="mt-3 text-primary">正在智能分析中，请稍候...</h4>
+</div>
+
+<div class="row">
+    <div class="col-md-6 offset-md-3 text-center">
+        <h3 class="mb-4">上传图片进行检测</h3>
+        <form action="/detect" method="post" enctype="multipart/form-data" class="card p-4 shadow-sm">
+            <input type="file" name="file" class="form-control" required>
+            <button type="submit" class="btn btn-primary mt-3 w-100">开始检测</button>
+        </form>
+
+        {% if filename %}
+        <div class="card mt-4 shadow">
+            <div class="row g-0">
+                <div class="col-md-6">
+                    <img src="{{ url_for('static', filename='uploads/' + filename) }}" class="img-fluid rounded-start">
+                </div>
+                <div class="col-md-6 d-flex align-items-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-secondary">结果分析</h5>
+                        <h2 class="{{ color_class }} fw-bold">{{ result }}</h2>
+                        <div class="progress mt-3">
+                            <div class="progress-bar bg-info" style="width: {{ confidence }}%;">
+                                {{ confidence }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+<script>
+    function showLoading() {
+        // 只有当文件输入框有值时才显示loading
+        var fileInput = document.querySelector('input[type="file"]');
+        if(fileInput.files.length > 0) {
+            document.getElementById('loadingOverlay').style.display = 'block';
+        }
+    }
+</script>
+
+<form action="/detect" method="post" enctype="multipart/form-data" class="card p-4 shadow-sm" onsubmit="showLoading()"></form>

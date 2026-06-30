@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>香蕉成熟度检测系统</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 图标库 (新增) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js 图表库 (新增) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- ✅ 新增：用香蕉Emoji做图标，解决 favicon.ico 404 错误 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍌</text></svg>">
+</head>
+<body class="bg-light">
+    
+    <!-- 导航栏 -->
+    <li class="nav-item"><a class="nav-link" href="/statistics"><i class="fas fa-chart-bar"></i> 数据统计</a></li>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">🍌 智能香蕉检测</a>
+            
+            <!-- 手机端折叠按钮 (没有下面的JS这个按钮也不好使) -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item"><a class="nav-link" href="/">检测</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/history">历史记录</a></li>
+                        {% if current_user.is_admin %}
+                            <li class="nav-item"><a class="nav-link text-warning" href="/admin">后台管理</a></li>
+                        {% endif %}
+                        <!-- 原来的退出代码替换为： -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user"></i> {{ current_user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/profile"><i class="fas fa-key me-2"></i>修改密码</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="/login">登录</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/register">注册</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- 页面内容占位符 -->
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- 在 base.html 的 block content 结束标签之后添加 -->
+    <footer class="text-center text-muted py-4 mt-5 border-top">
+        <div class="container">
+            <p class="mb-1">&copy; 基于深度学习的香蕉成熟度检测系统 | 毕业设计</p>
+            <p class="small">Powered by Flask & PyTorch ResNet18</p>
+        </div>
+    </footer>
+
+    <!-- 2. 引入 Bootstrap Bundle JS (管交互的，包含关闭按钮逻辑) -->
+    <!-- !!! 重点：必须加下面这一行 !!! -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+dataset/
+weights/
+runs/
+logs/
+outputs_result/
+*.pt
+*.pth

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-chart-pie me-2"></i>检测数据统计</h4>
+            </div>
+            <div class="card-body">
+                <h5 class="text-center text-muted mb-4">您共检测了 <strong>{{ total }}</strong> 次</h5>
+                
+                <!-- 图表容器，必须设置高度 -->
+                <div style="position: relative; height: 400px; width: 100%;">
+                    <canvas id="myChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        // --- 核心修改点 ---
+        // 1. 加了 | safe，防止引号被转义
+        // 2. 如果 Python 传过来的列表为空，JS会收到空数组，不会报错
+        var chartLabels = {{ labels | tojson | safe }};
+        var chartData = {{ data | tojson | safe }};
+
+        console.log("Labels:", chartLabels);
+        console.log("Data:", chartData);
+
+        var ctx = document.getElementById('myChart');
+        
+        if (typeof Chart === 'undefined') {
+            alert("Chart.js 未加载，请检查网络或更换 CDN");
+            return;
+        }
+
+        if (ctx) {
+            var myChart = new Chart(ctx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: chartLabels, // 这里直接使用上面定义好的变量
+                    datasets: [{
+                        label: '检测数量',
+                        data: chartData, // 这里直接使用上面定义好的变量
+                        backgroundColor: [
+                            '#ffc107', 
+                            '#198754', 
+                            '#dc3545', 
+                            '#0dcaf0'
+                        ],
+                        borderWidth: 1,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { size: 14 } }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
